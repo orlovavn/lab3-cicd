@@ -1,0 +1,44 @@
+name: CI Bad (демонстрация плохих практик)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  bad-pipeline:
+    runs-on: ubuntu-latest
+    env:
+      # BAD PRACTICE #1: секреты захардкожены прямо в YAML
+      DB_PASSWORD: supersecret123
+      DOCKER_HUB_TOKEN: dckr_pat_1234567890abcdef
+
+    steps:
+      # BAD PRACTICE #2: версия экшена не зафиксирована по SHA
+      - uses: actions/checkout@v4
+
+      # BAD PRACTICE #3: нет кеширования зависимостей
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt
+
+      # BAD PRACTICE #4: тест не блокирует деплой (continue-on-error)
+      - name: Run tests (намеренно не блокирует)
+        continue-on-error: true
+        run: |
+          python -c "assert 1 == 2, 'Этот тест всегда падает'"
+
+      # BAD PRACTICE #5: Trivy не падает на CRITICAL (exit-code: 0)
+      - name: Build image
+        run: docker build -f backend/Dockerfile.good -t lab3-backend:bad-pipeline .
+
+      - name: Trivy scan (без блокировки)
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: lab3-backend:bad-pipeline
+          severity: CRITICAL
+          exit-code: '0'
+
+      - name: Deploy (просто для вида)
+        run: echo "Деплой прошёл, хотя тесты падали и скан не блокировал"
