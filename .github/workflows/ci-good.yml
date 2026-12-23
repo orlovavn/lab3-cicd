@@ -41,7 +41,7 @@ jobs:
           cache-to: type=gha,mode=max
 
       - name: Trivy gate (fail on CRITICAL)
-        uses: aquasecurity/trivy-action@d710430a6722f083d3b36b19b0fd4b25b6d9c7a2 # 0.15.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: orlovavn/lab3-backend:${{ github.sha }}
           format: table
