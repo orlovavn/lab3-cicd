@@ -17,6 +17,11 @@ jobs:
       # BAD PRACTICE #2: версия экшена не зафиксирована по SHA
       - uses: actions/checkout@v4
 
+      # Используем Python 3.11, чтобы psycopg2-binary собрался
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
       # BAD PRACTICE #3: нет кеширования зависимостей
       - name: Install dependencies
         run: |
@@ -29,10 +34,10 @@ jobs:
         run: |
           python -c "assert 1 == 2, 'Этот тест всегда падает'"
 
-      # BAD PRACTICE #5: Trivy не падает на CRITICAL (exit-code: 0)
       - name: Build image
         run: docker build -f backend/Dockerfile.good -t lab3-backend:bad-pipeline .
 
+      # BAD PRACTICE #5: Trivy не падает на CRITICAL (exit-code: 0)
       - name: Trivy scan (без блокировки)
         uses: aquasecurity/trivy-action@master
         with:
