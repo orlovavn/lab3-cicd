@@ -1,0 +1,71 @@
+name: lab0-notes-main
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: lab2-db
+    restart: unless-stopped
+    cpus: "0.50"
+    mem_limit: 512m
+    environment:
+      POSTGRES_DB: lab0
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d lab0"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - backend_net
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile.good
+    container_name: lab2-backend
+    restart: unless-stopped
+    cpus: "0.50"
+    mem_limit: 256m
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: lab0
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - frontend_net
+      - backend_net
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    container_name: lab2-frontend
+    restart: unless-stopped
+    cpus: "0.25"
+    mem_limit: 128m
+    ports:
+      - "8080:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - frontend_net
+
+volumes:
+  postgres_data:
+
+networks:
+  frontend_net:
+  backend_net:

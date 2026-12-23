@@ -1,0 +1,35 @@
+
+# Этап 1: установка зависимостей
+FROM python:3.11.11-slim AS builder
+
+WORKDIR /app
+
+COPY backend/requirements.txt .
+
+RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
+
+
+# Этап 2: финальный образ
+FROM python:3.11.11-slim
+
+WORKDIR /app
+
+# Копируем установленные зависимости
+COPY --from=builder /install /usr/local
+
+# Копируем код приложения
+COPY backend/app.py ./app.py
+
+# Создаём отдельного пользователя
+RUN useradd --create-home appuser
+
+USER appuser
+
+EXPOSE 5001
+
+# Проверка работоспособности приложения
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
+    CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:5001/health')" || exit 1
+
+CMD ["python", "app.py"]
+
