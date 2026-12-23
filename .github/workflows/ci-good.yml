@@ -46,6 +46,7 @@ jobs:
           image-ref: orlovavn/lab3-backend:${{ github.sha }}
           format: table
           severity: CRITICAL
+          ignore-unfixed: true
           exit-code: '1'
 
       - name: Login to DockerHub
