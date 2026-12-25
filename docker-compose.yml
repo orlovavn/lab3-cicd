@@ -1,4 +1,5 @@
 name: lab0-notes-main
+
 services:
   db:
     image: postgres:16-alpine
@@ -21,9 +22,7 @@ services:
       - backend_net
 
   backend:
-    build:
-      context: .
-      dockerfile: backend/Dockerfile.good
+    image: ${BACKEND_IMAGE:-orlovavn/lab3-backend:latest}
     container_name: lab2-backend
     restart: unless-stopped
     cpus: "0.50"
