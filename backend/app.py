@@ -57,7 +57,7 @@ def wait_for_db_and_init(max_attempts=15, delay_seconds=2):
 
 @app.route("/health", methods=["GET"])
 def health():
-    return jsonify({"status": "broken"}), 500
+    return jsonify({"status": "ok"}), 200
 
 
 @app.route("/api/notes", methods=["GET"])
